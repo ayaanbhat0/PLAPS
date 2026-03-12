@@ -1,0 +1,149 @@
+#include <iostream>
+#include "Learner.h"
+#include "Task1_Registration.h"
+#include "Task2_Activity.h"
+#include "Task3_Logging.h"
+#include "Task4_Risk.h"
+
+using namespace std;
+
+int main() {
+    RegistrationQueue regQueue;
+    ActivityStack activityStack;
+    ActivityLog activityLog;
+    RiskPriorityQueue riskQueue;
+
+    int choice;
+
+    do {
+        cout << "\n===== PLAPS SYSTEM =====\n";
+        cout << "1. Register Learner\n";
+        cout << "2. Move Learner to Active Session\n";
+        cout << "3. Show Registration Queue\n";
+        cout << "4. Show Active Sessions\n";
+        cout << "5. Complete Current Activity\n";
+        cout << "6. Next Activity\n";
+        cout << "7. Go Back Activity\n";
+        cout << "8. Show Logs\n";
+        cout << "9. Filter Logs by Learner ID\n";
+        cout << "10. Export Logs\n";
+        cout << "11. Add Learner to Risk Queue\n";
+        cout << "12. Show At-Risk Learners\n";
+        cout << "13. Export Risk Report\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: {
+                Learner l;
+                cout << "Enter ID: ";
+                cin >> l.id;
+                cout << "Enter Name: ";
+                cin >> l.name;
+                cout << "Enter Age: ";
+                cin >> l.age;
+                l.totalScore = 0;
+                l.failedAttempts = 0;
+                l.riskScore = 0;
+                regQueue.registerLearner(l);
+                break;
+            }
+
+            case 2:
+                regQueue.moveToActiveSession();
+                break;
+
+            case 3:
+                regQueue.displayRegistrationQueue();
+                break;
+
+            case 4:
+                regQueue.displayActiveSessions();
+                break;
+
+            case 5: {
+                int learnerID, score;
+                string learnerName;
+                cout << "Enter Learner ID: ";
+                cin >> learnerID;
+                cout << "Enter Learner Name: ";
+                cin >> learnerName;
+                activityStack.showCurrentActivity();
+                cout << "Enter score: ";
+                cin >> score;
+
+                Activity a = activityStack.completeCurrentActivity(score);
+
+                ActivityRecord record;
+                record.learnerID = learnerID;
+                record.learnerName = learnerName;
+                record.topic = a.topic;
+                record.difficulty = a.difficulty;
+                record.score = a.score;
+
+                activityLog.addLog(record);
+                cout << "Activity completed and logged.\n";
+                break;
+            }
+
+            case 6:
+                activityStack.nextActivity();
+                activityStack.showCurrentActivity();
+                break;
+
+            case 7:
+                activityStack.goBackActivity();
+                activityStack.showCurrentActivity();
+                break;
+
+            case 8:
+                activityLog.displayLogs();
+                break;
+
+            case 9: {
+                int id;
+                cout << "Enter learner ID: ";
+                cin >> id;
+                activityLog.filterByLearner(id);
+                break;
+            }
+
+            case 10:
+                activityLog.exportToCSV();
+                break;
+
+            case 11: {
+                RiskNode node;
+                cout << "Enter Learner ID: ";
+                cin >> node.learnerID;
+                cout << "Enter Learner Name: ";
+                cin >> node.learnerName;
+                cout << "Enter Risk Score: ";
+                cin >> node.riskScore;
+                node.recommendation = riskQueue.generateRecommendation(node.riskScore);
+                riskQueue.insertRiskLearner(node);
+                cout << "Learner added to risk queue.\n";
+                break;
+            }
+
+            case 12:
+                riskQueue.displayRiskLearners();
+                break;
+
+            case 13:
+                riskQueue.exportRiskReport();
+                break;
+
+            case 0:
+                cout << "Exiting...\n";
+                break;
+
+            default:
+                cout << "Invalid choice.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
